@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">NoteTaker</string>
+    <string name="create_note">Создать заметку</string>
+    <string name="title_note">Заголовок</string>
+    <string name="content_note">Содержание</string>
+    <string name="save">Сохранить</string>
+    <string name="input_title">Введите заголовок</string>
+    <string name="input_content">Начните вводить текст…</string>
+    <string name="error_unknown">Неизвестная ошибка</string>
+    <string name="error_dialog_title">Произошла ошибка</string>
+    <string name="error_retry_button">Попробуйте еще раз</string>
+</resources>
