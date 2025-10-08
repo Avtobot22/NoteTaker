@@ -13,6 +13,7 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -23,6 +24,7 @@ import com.app.notetaker.R
 import com.app.notetaker.presentation.components.ErrorMessage
 import com.app.notetaker.presentation.components.FullScreenProgressIndicator
 import com.app.notetaker.presentation.models.NoteItemUi
+import com.app.notetaker.presentation.navigation.NoteListNavigationEvent
 import com.app.notetaker.presentation.viewmodel.notelist.NoteListUiState
 import com.app.notetaker.presentation.viewmodel.notelist.NoteListViewModel
 
@@ -30,32 +32,48 @@ import com.app.notetaker.presentation.viewmodel.notelist.NoteListViewModel
 @Composable
 fun NoteListScreen(
     noteListViewModel: NoteListViewModel,
-    onNoteClick: (Long) -> Unit,
-    onCreateNoteClick: () -> Unit
+    onNoteClick: (Int) -> Unit
 ) {
     val noteListUiState by noteListViewModel.noteListUiState.observeAsState(NoteListUiState.Loading)
+    val navigationEvent by noteListViewModel.navigationEvent.observeAsState()
 
-    when(val currentState = noteListUiState) {
+    LaunchedEffect(key1 = Unit) {
+        noteListViewModel.getNotes()
+    }
+
+    LaunchedEffect(navigationEvent) {
+        navigationEvent?.let { event ->
+            when (event) {
+                is NoteListNavigationEvent.NavigateToNoteDetails -> {
+                    onNoteClick(event.noteId)
+                    noteListViewModel.onNavigationHandled()
+                }
+            }
+        }
+    }
+
+    when (val currentState = noteListUiState) {
         is NoteListUiState.Loading -> FullScreenProgressIndicator()
         is NoteListUiState.Error -> ErrorMessage(
             message = currentState.message,
             onRetry = { noteListViewModel.retry() }
         )
+
         is NoteListUiState.Content -> NoteListContent(
             modifier = Modifier,
             noteItemsUiModel = currentState.notes,
             onNoteClick = onNoteClick,
-            onCreateNoteClick = onCreateNoteClick
+            onCreateNoteClick = { noteListViewModel.onCreateNoteClick() }
         )
     }
-
 }
+
 
 @Composable
 private fun NoteListContent(
     modifier: Modifier,
     noteItemsUiModel: List<NoteItemUi>,
-    onNoteClick: (Long) -> Unit,
+    onNoteClick: (Int) -> Unit,
     onCreateNoteClick: () -> Unit
 ) {
     LazyColumn(
@@ -79,8 +97,8 @@ private fun CreateNoteButton(onCreateNoteClick: () -> Unit) {
         contentAlignment = Alignment.BottomEnd
     ) {
         FloatingActionButton(
-            onClick = { onCreateNoteClick },
-            modifier = Modifier.padding(bottom = 55.dp, end = 16.dp),
+            onClick = onCreateNoteClick,
+            modifier = Modifier.padding(bottom = 15.dp, end = 16.dp),
             containerColor = MaterialTheme.colorScheme.primary,
             elevation = FloatingActionButtonDefaults.elevation(
                 defaultElevation = 6.dp,

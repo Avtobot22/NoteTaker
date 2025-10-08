@@ -10,6 +10,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,21 +22,44 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.notetaker.R
+import com.app.notetaker.presentation.components.ErrorMessage
+import com.app.notetaker.presentation.components.FullScreenProgressIndicator
 import com.app.notetaker.presentation.models.NoteItemUi
+import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsUiState
+import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsViewModel
 
 @Composable
 fun NoteDetailsScreen(
-    modifier: Modifier = Modifier,
-    noteItemUi: NoteItemUi,
-    onTitleChange: (String) -> Unit,
-    onContentChange: (String) -> Unit
+    noteDetailsViewModel: NoteDetailsViewModel,
+    noteId: Int
 ) {
-    NoteDetailsContent(
-        modifier = modifier,
-        noteItemUi = noteItemUi,
-        onTitleChange = onTitleChange,
-        onContentChange = onContentChange
+    LaunchedEffect(noteId) {
+        noteDetailsViewModel.loadNoteById(noteId)
+    }
+
+    val noteDetailsUiState by noteDetailsViewModel.noteDetailsUiState.observeAsState(
+        NoteDetailsUiState.Loading
     )
+
+    when (val currentState = noteDetailsUiState) {
+        is NoteDetailsUiState.Loading -> {
+            FullScreenProgressIndicator()
+        }
+
+        is NoteDetailsUiState.Error -> {
+            ErrorMessage(
+                message = currentState.message,
+                onRetry = { noteDetailsViewModel.retry(noteId) })
+        }
+
+        is NoteDetailsUiState.Content -> {
+            NoteDetailsContent(
+                noteItemUi = currentState.note,
+                onTitleChange = { title -> noteDetailsViewModel.onTitleChange(title) },
+                onContentChange = { content -> noteDetailsViewModel.onContentChange(content) }
+            )
+        }
+    }
 }
 
 @Composable
@@ -202,7 +228,7 @@ private fun SaveNoteButton(onSaveNoteClick: () -> Unit) {
     ) {
         FloatingActionButton(
             onClick = { onSaveNoteClick },
-            modifier = Modifier.padding(bottom = 55.dp, end = 16.dp),
+            modifier = Modifier.padding(bottom = 10.dp, end = 16.dp),
             containerColor = MaterialTheme.colorScheme.primary,
             elevation = FloatingActionButtonDefaults.elevation(
                 defaultElevation = 6.dp,

@@ -6,10 +6,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.notetaker.domain.usecase.GetNoteByIdUseCase
-import com.app.notetaker.domain.usecase.NoteByIdResult
+import com.app.notetaker.domain.usecase.NoteResult
 import com.app.notetaker.domain.usecase.SaveNoteUseCase
 import com.app.notetaker.presentation.mappers.toUiModel
-import com.app.notetaker.presentation.viewmodel.notelist.NoteListUiState
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
 
@@ -27,27 +26,41 @@ class NoteDetailsViewModel(
             NoteDetailsUiState.Error(exception.message ?: "Неизвестная ошибка")
     }
 
-    fun loadNoteById(id: Long?) {
+    fun loadNoteById(id: Int) {
         _noteDetailsUiState.value = NoteDetailsUiState.Loading
         viewModelScope.launch(handler) {
-            if (id == null) {
-//                val note = createNoteUseCase()
-                _noteDetailsUiState.value = NoteDetailsUiState.Content()
-            }
             val noteItem = getNoteByIdUseCase(id)
 
             when (noteItem) {
-                is NoteByIdResult.Success -> {
+                is NoteResult.Success -> {
                     _noteDetailsUiState.value =
                         NoteDetailsUiState.Content(noteItem.note.toUiModel())
                 }
 
-                is NoteByIdResult.NotFound -> {
+                is NoteResult.NotFound -> {
                     _noteDetailsUiState.value = NoteDetailsUiState.Error("Заметка не найдена")
                 }
             }
         }
-
     }
 
+    fun retry(noteId: Int) {
+        loadNoteById(noteId)
+    }
+
+    fun onTitleChange(newTitle: String) {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            val updatedNote = currentState.note.copy(title = newTitle)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+        }
+    }
+
+    fun onContentChange(newContent: String) {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            val updatedNote = currentState.note.copy(content = newContent)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+        }
+    }
 }

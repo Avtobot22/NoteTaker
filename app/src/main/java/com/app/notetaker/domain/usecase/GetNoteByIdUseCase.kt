@@ -5,12 +5,12 @@ import com.app.notetaker.data.repository.Repository
 class GetNoteByIdUseCase(
     private val repository: Repository
 ) {
-    suspend operator fun invoke(id: Long): NoteByIdResult {
+    suspend operator fun invoke(id: Int): NoteResult {
         val note = repository.getNoteById(id)
         return if (note != null) {
-            NoteByIdResult.Success(note)
+            NoteResult.Success(note)
         } else {
-            NoteByIdResult.NotFound
+            NoteResult.NotFound
         }
     }
 }

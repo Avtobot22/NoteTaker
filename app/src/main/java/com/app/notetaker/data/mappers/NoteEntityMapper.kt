@@ -1,0 +1,13 @@
+package com.app.notetaker.data.mappers
+
+import com.app.notetaker.data.database.entity.NoteEntity
+import com.app.notetaker.domain.models.NoteItem
+import java.util.Date
+
+
+fun NoteEntity.toNoteItem() = NoteItem(
+    id = this.id,
+    title = this.title,
+    content = this.content,
+    createdAt = Date(this.createdAt)
+)

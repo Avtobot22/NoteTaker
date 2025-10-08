@@ -16,7 +16,7 @@ import com.app.notetaker.presentation.models.NoteItemUi
 import java.util.Date
 
 @Composable
-fun NoteItemCard(noteItemUi: NoteItemUi, onNoteClick: (Long) -> Unit) {
+fun NoteItemCard(noteItemUi: NoteItemUi, onNoteClick: (Int) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()

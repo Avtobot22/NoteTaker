@@ -5,5 +5,5 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class DetailsRoute(
-    val noteId: Long?
+    val noteId: Int
 )

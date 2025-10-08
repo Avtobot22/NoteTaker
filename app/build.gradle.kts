@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.devtools.ksp)
 }
 
 android {
@@ -38,9 +39,24 @@ android {
     buildFeatures {
         compose = true
     }
+
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
+    }
+
 }
 
 dependencies {
+    configurations.all {
+        exclude(group = "com.intellij", module = "annotations")
+    }
+
+    //Room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.compiler)
+    ksp(libs.androidx.room.compiler)
+
     // Koin: Библиотека для внедрения зависимостей (Dependency Injection).
     // Упрощает управление зависимостями в приложении, используя DSL на Kotlin.
     implementation(platform(libs.koin.bom)) // Управляет версиями библиотек Koin.
