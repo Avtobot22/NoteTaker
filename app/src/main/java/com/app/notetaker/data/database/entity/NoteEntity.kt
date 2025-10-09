@@ -8,6 +8,8 @@ import androidx.room.PrimaryKey
 data class NoteEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int,
+    val noteStatus: Boolean,
+    val tags: List<String>,
     val title: String,
     val content: String,
     val createdAt: Long

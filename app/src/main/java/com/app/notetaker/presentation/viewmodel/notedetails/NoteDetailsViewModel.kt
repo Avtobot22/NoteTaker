@@ -5,9 +5,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.notetaker.domain.models.NoteStatus
+import com.app.notetaker.domain.usecase.DeleteNoteUseCase
 import com.app.notetaker.domain.usecase.GetNoteByIdUseCase
 import com.app.notetaker.domain.usecase.NoteResult
 import com.app.notetaker.domain.usecase.SaveNoteUseCase
+import com.app.notetaker.presentation.mappers.toDomainModel
 import com.app.notetaker.presentation.mappers.toUiModel
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
@@ -15,10 +18,14 @@ import kotlinx.coroutines.launch
 class NoteDetailsViewModel(
     private val getNoteByIdUseCase: GetNoteByIdUseCase,
     private val saveNoteUseCase: SaveNoteUseCase,
+    private val deleteNoteUseCase: DeleteNoteUseCase
 ) : ViewModel() {
     private val _noteDetailsUiState =
         MutableLiveData<NoteDetailsUiState>(NoteDetailsUiState.Loading)
     val noteDetailsUiState: LiveData<NoteDetailsUiState> = _noteDetailsUiState
+
+    private val _newTag = MutableLiveData("")
+    val newTag: LiveData<String> = _newTag
 
     val handler = CoroutineExceptionHandler { _, exception ->
         Log.e("NoteDetailsViewModel", exception.message.toString())
@@ -63,4 +70,61 @@ class NoteDetailsViewModel(
             _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
         }
     }
+
+    fun onSaveNote() {
+        saveNoteWithStatus(NoteStatus.ACTIVE)
+    }
+
+    fun onSaveNoteAsDraft() {
+        saveNoteWithStatus(NoteStatus.DRAFT)
+    }
+
+    private fun saveNoteWithStatus(noteStatus: NoteStatus) {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            viewModelScope.launch(handler) {
+                val isNotEmpty =
+                    currentState.note.title.isNotEmpty() || currentState.note.content.isNotEmpty()
+                if (isNotEmpty) {
+                    val note = currentState.note.copy(noteStatus = noteStatus)
+                    saveNoteUseCase(note.toDomainModel())
+                } else {
+                    deleteNoteUseCase(currentState.note.id)
+                }
+            }
+        }
+    }
+
+    fun onNewTagChange(newTag: String) {
+        _newTag.value = newTag
+    }
+
+    fun onAddTag() {
+        val currentTagValue = _newTag.value
+        val currentState = _noteDetailsUiState.value
+
+        if (!currentTagValue.isNullOrBlank() && currentState is NoteDetailsUiState.Content) {
+            val trimmedTag = currentTagValue.trim()
+            val updatedTags = currentState.note.tags.toMutableList().apply {
+                if (!contains(trimmedTag)) {
+                    add(trimmedTag)
+                }
+            }
+            val updatedNote = currentState.note.copy(tags = updatedTags)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+            _newTag.value = ""
+        }
+    }
+
+    fun onRemoveTag(tag: String) {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            val updatedTags = currentState.note.tags.toMutableList().apply {
+                remove(tag)
+            }
+            val updatedNote = currentState.note.copy(tags = updatedTags)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+        }
+    }
+
 }

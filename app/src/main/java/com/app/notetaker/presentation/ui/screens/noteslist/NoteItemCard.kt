@@ -1,7 +1,9 @@
 package com.app.notetaker.presentation.ui.screens.noteslist
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.*
@@ -11,7 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.app.notetaker.domain.models.NoteStatus
 import com.app.notetaker.presentation.mappers.dateFormatter
+import com.app.notetaker.presentation.mappers.noteStatusFormatter
 import com.app.notetaker.presentation.models.NoteItemUi
 import java.util.Date
 
@@ -34,17 +38,21 @@ fun NoteItemCard(noteItemUi: NoteItemUi, onNoteClick: (Int) -> Unit) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            NoteTags(tags = noteItemUi.tags)
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             NotePreviewContent(noteItemUi.content)
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            NoteDate(date = noteItemUi.createdAt)
+            NoteDate(noteItemUi = noteItemUi)
         }
     }
 }
 
 @Composable
-private fun NoteDate(date: Date) {
+private fun NoteDate(noteItemUi: NoteItemUi) {
     Row(
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -52,7 +60,9 @@ private fun NoteDate(date: Date) {
 
         Spacer(modifier = Modifier.width(4.dp))
 
-        NoteDataText(date)
+        NoteDataText(noteItemUi.createdAt)
+
+        NoteStatus(noteItemUi.noteStatus)
     }
 }
 
@@ -93,7 +103,48 @@ private fun NotePreviewContent(content: String) {
         text = content,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis
     )
+}
+
+@Composable
+private fun NoteStatus(noteStatus: NoteStatus) {
+    Text(
+        text = noteStatusFormatter(noteStatus),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .padding(start = 8.dp)
+    )
+}
+
+@Composable
+private fun NoteTags(tags: List<String>) {
+    Row(
+        modifier = Modifier
+            .horizontalScroll(rememberScrollState())
+    ) {
+        for (tag in tags) {
+            NoteTag(tag)
+            Spacer(modifier = Modifier.width(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun NoteTag(tag: String) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    ) {
+        Text(
+            text = tag,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+        )
+    }
 }

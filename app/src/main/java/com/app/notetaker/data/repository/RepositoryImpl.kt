@@ -16,12 +16,11 @@ class RepositoryImpl(
         return noteDao.getById(id)?.toNoteItem()
     }
 
-    override suspend fun saveNote(note: NoteItem): NoteResult {
-        return try {
-            noteDao.insert(note.toNoteEntity())
-            NoteResult.Success
-        } catch (e: Exception) {
-            NoteResult.Error("Ошибка сохранения заметки: ${e.message}")
-        }
+    override suspend fun saveNote(note: NoteItem) {
+        noteDao.insert(note.toNoteEntity())
+    }
+
+    override suspend fun deleteNote(noteId: Int) {
+        noteDao.deleteById(noteId)
     }
 }

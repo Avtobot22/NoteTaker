@@ -47,7 +47,8 @@ fun AppNavigation(
             val detailsViewModel: NoteDetailsViewModel = koinViewModel()
             NoteDetailsScreen(
                 noteDetailsViewModel = detailsViewModel,
-                noteId = destination.noteId
+                noteId = destination.noteId,
+                onNavigateBack = { navController.navigateUp() }
             )
         }
     }

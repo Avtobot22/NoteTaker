@@ -11,7 +11,7 @@ val databaseModule = module {
             androidContext(),
             AppDatabase::class.java,
             "notes_database"
-        ).build()
+        ).fallbackToDestructiveMigration(dropAllTables = true).build()
     }
 
     single { get<AppDatabase>().noteDao() }

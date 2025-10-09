@@ -7,6 +7,8 @@ import java.util.Date
 
 fun NoteEntity.toNoteItem() = NoteItem(
     id = this.id,
+    noteStatus = noteStatusFormatter(this.noteStatus),
+    tags = this.tags,
     title = this.title,
     content = this.content,
     createdAt = Date(this.createdAt)
