@@ -16,4 +16,9 @@
     <string name="remove_tag">Убрать тег</string>
     <string name="tags">Теги</string>
     <string name="delete">Удалить</string>
+    <string name="search_placeholder">Поиск заметок…</string>
+    <string name="search">Поиск</string>
+    <string name="clear_search">Очистить</string>
+    <string name="no_notes_yet">Нет заметок</string>
+    <string name="create_note_message">Создайте заметку для просмотра</string>
 </resources>

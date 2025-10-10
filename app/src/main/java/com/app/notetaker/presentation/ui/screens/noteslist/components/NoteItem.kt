@@ -1,4 +1,4 @@
-package com.app.notetaker.presentation.ui.screens.noteslist
+package com.app.notetaker.presentation.ui.screens.noteslist.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
