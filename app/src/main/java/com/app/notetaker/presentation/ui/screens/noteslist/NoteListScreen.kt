@@ -12,14 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.app.notetaker.presentation.models.NoteItemUi
 import com.app.notetaker.presentation.navigation.NoteListNavigationEvent
 import com.app.notetaker.presentation.ui.components.ErrorMessage
 import com.app.notetaker.presentation.ui.components.FullScreenProgressIndicator
-import com.app.notetaker.presentation.ui.screens.noteslist.components.CreateNoteButton
-import com.app.notetaker.presentation.ui.screens.noteslist.components.EmptyNotesMessage
-import com.app.notetaker.presentation.ui.screens.noteslist.components.SearchBar
-import com.app.notetaker.presentation.ui.screens.noteslist.components.SwipeToDismissNoteItem
+import com.app.notetaker.presentation.ui.screens.noteslist.components.*
+import com.app.notetaker.presentation.ui.screens.noteslist.models.NoteListContentActions
+import com.app.notetaker.presentation.ui.screens.noteslist.models.NoteListContentState
 import com.app.notetaker.presentation.viewmodel.notelist.NoteListUiState
 import com.app.notetaker.presentation.viewmodel.notelist.NoteListViewModel
 
@@ -32,6 +30,9 @@ fun NoteListScreen(
     val noteListUiState by noteListViewModel.noteListUiState.observeAsState(NoteListUiState.Loading)
     val navigationEvent by noteListViewModel.navigationEvent.observeAsState()
     val searchQuery by noteListViewModel.searchQuery.observeAsState("")
+
+    val selectedTags by noteListViewModel.selectedTags.observeAsState(emptySet())
+    val sortCriteria by noteListViewModel.sortCriteria.observeAsState(SortCriteria.DateDesc)
 
     LaunchedEffect(key1 = Unit) {
         noteListViewModel.getNotes()
@@ -55,15 +56,29 @@ fun NoteListScreen(
             onRetry = { noteListViewModel.retry() }
         )
 
-        is NoteListUiState.Content -> NoteListContent(
-            modifier = Modifier,
-            noteItemsUiModel = currentState.notes,
-            searchQuery = searchQuery,
-            onSearchQueryChange = { query -> noteListViewModel.onSearchQueryChange(query) },
-            onNoteClick = onNoteClick,
-            onCreateNoteClick = { noteListViewModel.onCreateNoteClick() },
-            onDeleteNote = { noteId -> noteListViewModel.deleteNote(noteId) },
-        )
+        is NoteListUiState.Content -> {
+            val state = NoteListContentState(
+                noteItemsUiModel = currentState.notes,
+                searchQuery = searchQuery,
+                allTags = currentState.allTags,
+                selectedTags = selectedTags,
+                sortCriteria = sortCriteria
+            )
+            val actions = NoteListContentActions(
+                onSearchQueryChange = noteListViewModel::onSearchQueryChange,
+                onNoteClick = onNoteClick,
+                onCreateNoteClick = noteListViewModel::onCreateNoteClick,
+                onDeleteNote = noteListViewModel::deleteNote,
+                onTagSelected = noteListViewModel::onTagSelected,
+                onSortChanged = noteListViewModel::onSortChanged,
+                onClearFilters = noteListViewModel::clearFilters
+            )
+            NoteListContent(
+                modifier = Modifier,
+                state = state,
+                actions = actions
+            )
+        }
 
         is NoteListUiState.Empty -> EmptyNotesMessage(
             onCreateNoteClick = { noteListViewModel.onCreateNoteClick() }
@@ -75,19 +90,25 @@ fun NoteListScreen(
 @Composable
 private fun NoteListContent(
     modifier: Modifier,
-    noteItemsUiModel: List<NoteItemUi>,
-    searchQuery: String,
-    onSearchQueryChange: (String) -> Unit,
-    onNoteClick: (Int) -> Unit,
-    onDeleteNote: (Int) -> Unit,
-    onCreateNoteClick: () -> Unit
+    state: NoteListContentState,
+    actions: NoteListContentActions
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         SearchBar(
-            searchQuery = searchQuery,
-            onSearchQueryChange = onSearchQueryChange,
-            modifier = Modifier.padding(16.dp)
+            searchQuery = state.searchQuery,
+            onSearchQueryChange = actions.onSearchQueryChange,
+            modifier = Modifier.padding(10.dp)
         )
+
+        FilterAndSortPanel(
+            allTags = state.allTags,
+            selectedTags = state.selectedTags,
+            onTagSelected = actions.onTagSelected,
+            sortCriteria = state.sortCriteria,
+            onSortChanged = actions.onSortChanged,
+            onClearFilters = actions.onClearFilters
+        )
+
 
         LazyColumn(
             modifier = Modifier
@@ -95,17 +116,17 @@ private fun NoteListContent(
                 .padding(horizontal = 16.dp)
         ) {
             items(
-                items = noteItemsUiModel,
+                items = state.noteItemsUiModel,
                 key = { it.id }
             ) { noteItemUi ->
                 SwipeToDismissNoteItem(
                     noteItemUi = noteItemUi,
-                    onDeleteNote = onDeleteNote,
-                    onNoteClick = onNoteClick
+                    onDeleteNote = actions.onDeleteNote,
+                    onNoteClick = actions.onNoteClick
                 )
             }
         }
     }
 
-    CreateNoteButton(onCreateNoteClick = onCreateNoteClick)
+    CreateNoteButton(onCreateNoteClick = actions.onCreateNoteClick)
 }

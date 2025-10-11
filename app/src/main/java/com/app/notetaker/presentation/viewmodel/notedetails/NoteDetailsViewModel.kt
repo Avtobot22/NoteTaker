@@ -5,20 +5,22 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.notetaker.domain.mappers.toUiModel
 import com.app.notetaker.domain.models.NoteStatus
-import com.app.notetaker.domain.usecase.DeleteNoteUseCase
-import com.app.notetaker.domain.usecase.GetNoteByIdUseCase
-import com.app.notetaker.domain.usecase.NoteResult
-import com.app.notetaker.domain.usecase.SaveNoteUseCase
+import com.app.notetaker.domain.usecase.*
 import com.app.notetaker.presentation.mappers.toDomainModel
-import com.app.notetaker.presentation.mappers.toUiModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class NoteDetailsViewModel(
+    private val dispatcher: CoroutineDispatcher,
     private val getNoteByIdUseCase: GetNoteByIdUseCase,
     private val saveNoteUseCase: SaveNoteUseCase,
-    private val deleteNoteUseCase: DeleteNoteUseCase
+    private val deleteNoteUseCase: DeleteNoteUseCase,
+    private val scheduleNoteReminderUseCase: ScheduleNoteReminderUseCase,
+    private val cancelNoteReminderUseCase: CancelNoteReminderUseCase,
 ) : ViewModel() {
     private val _noteDetailsUiState =
         MutableLiveData<NoteDetailsUiState>(NoteDetailsUiState.Loading)
@@ -36,7 +38,7 @@ class NoteDetailsViewModel(
     fun loadNoteById(id: Int) {
         _noteDetailsUiState.value = NoteDetailsUiState.Loading
         viewModelScope.launch(handler) {
-            val noteItem = getNoteByIdUseCase(id)
+            val noteItem = withContext(dispatcher) { getNoteByIdUseCase(id) }
 
             when (noteItem) {
                 is NoteResult.Success -> {
@@ -86,10 +88,16 @@ class NoteDetailsViewModel(
                 val isNotEmpty =
                     currentState.note.title.isNotEmpty() || currentState.note.content.isNotEmpty()
                 if (isNotEmpty) {
-                    val note = currentState.note.copy(noteStatus = noteStatus)
-                    saveNoteUseCase(note.toDomainModel())
+                    val note = currentState.note.copy(noteStatus = noteStatus).toDomainModel()
+                    withContext(dispatcher) {
+                        saveNoteUseCase(note)
+                        scheduleNoteReminderUseCase(note)
+                    }
                 } else {
-                    deleteNoteUseCase(currentState.note.id)
+                    withContext(dispatcher) {
+                        deleteNoteUseCase(currentState.note.id)
+                        cancelNoteReminderUseCase(currentState.note.id)
+                    }
                 }
             }
         }
@@ -127,4 +135,41 @@ class NoteDetailsViewModel(
         }
     }
 
+    fun onAddImage(imageUri: String) {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            val updatedImages = currentState.note.imageUris.toMutableList().apply {
+                add(imageUri)
+            }
+            val updatedNote = currentState.note.copy(imageUris = updatedImages)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+        }
+    }
+
+    fun onRemoveImage(imageUri: String) {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            val updatedImages = currentState.note.imageUris.toMutableList().apply {
+                remove(imageUri)
+            }
+            val updatedNote = currentState.note.copy(imageUris = updatedImages)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+        }
+    }
+
+    fun onSetReminder(reminderTime: Long) {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            val updatedNote = currentState.note.copy(reminderTime = reminderTime)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+        }
+    }
+
+    fun onClearReminder() {
+        val currentState = _noteDetailsUiState.value
+        if (currentState is NoteDetailsUiState.Content) {
+            val updatedNote = currentState.note.copy(reminderTime = null)
+            _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
+        }
+    }
 }

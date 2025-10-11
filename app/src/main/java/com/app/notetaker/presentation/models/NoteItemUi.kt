@@ -9,5 +9,7 @@ data class NoteItemUi(
     val tags: List<String>,
     val title: String,
     val content: String,
+    val reminderTime: Long?,
+    val imageUris: List<String>,
     val createdAt: Date
 )

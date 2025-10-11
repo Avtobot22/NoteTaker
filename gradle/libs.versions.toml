@@ -1,5 +1,6 @@
 [versions]
 agp = "8.11.2"
+coilCompose = "2.7.0"
 koinAndroid = "4.1.1"
 koinAndroidxCompose = "4.1.1"
 kotlin = "2.2.20"
@@ -9,15 +10,15 @@ junitVersion = "1.3.0"
 espressoCore = "3.7.0"
 lifecycleRuntimeKtx = "2.9.4"
 activityCompose = "1.11.0"
-composeBom = "2025.09.01"
+composeBom = "2025.10.00"
 lifecycleViewmodelCompose = "2.9.4"
 materialIconsExtendedAndroid = "1.7.8"
 navigationCompose = "2.9.5"
 koinBom = "4.1.1"
 ksp = "2.2.20-2.0.4"
-roomCompiler = "2.8.1"
-roomKtx = "2.8.1"
-roomRuntime = "2.8.1"
+roomCompiler = "2.8.2"
+roomKtx = "2.8.2"
+roomRuntime = "2.8.2"
 
 [libraries]
 # Room
@@ -28,6 +29,7 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 
 # Koin - Dependency Injection
 # Библиотека для внедрения зависимостей, написанная на Kotlin.
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koinBom" } # Управляет версиями всех модулей Koin.
 koin-core = { module = "io.insert-koin:koin-core" } # Ядро фреймворка Koin.
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koinAndroid" } # Поддержка компонентов Android (ViewModel, etc.).

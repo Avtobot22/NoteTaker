@@ -1,12 +1,12 @@
 package com.app.notetaker.domain.usecase
 
-import com.app.notetaker.data.repository.Repository
+import com.app.notetaker.data.repository.NoteRepository
 import com.app.notetaker.domain.mappers.createId
 import com.app.notetaker.domain.models.NoteItem
 import com.app.notetaker.domain.models.NoteStatus
 import java.util.Date
 
-class CreateNoteUseCase(private val repository: Repository) {
+class CreateNoteUseCase(private val noteRepository: NoteRepository) {
     suspend operator fun invoke(): NoteResult {
         val newNote = NoteItem(
             id = createId(Date()),
@@ -14,9 +14,11 @@ class CreateNoteUseCase(private val repository: Repository) {
             tags = emptyList(),
             title = "",
             content = "",
+            reminderTime = null,
+            imageUris = emptyList(),
             createdAt = Date()
         )
-        repository.saveNote(newNote)
+        noteRepository.saveNote(newNote)
         return NoteResult.Success(newNote)
     }
 }

@@ -20,9 +20,9 @@ fun EmptyNotesMessage(onCreateNoteClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.no_notes_yet),
                 style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                modifier = Modifier.padding(bottom = 8.dp)
             )
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.create_note_message),
                 style = MaterialTheme.typography.bodyMedium,

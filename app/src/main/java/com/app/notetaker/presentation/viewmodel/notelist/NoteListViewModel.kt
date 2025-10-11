@@ -5,17 +5,18 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.notetaker.domain.mappers.toUiModel
 import com.app.notetaker.domain.usecase.CreateNoteUseCase
 import com.app.notetaker.domain.usecase.DeleteNoteUseCase
 import com.app.notetaker.domain.usecase.GetNotesUseCase
 import com.app.notetaker.domain.usecase.NoteResult
-import com.app.notetaker.presentation.mappers.toUiModel
 import com.app.notetaker.presentation.models.NoteItemUi
 import com.app.notetaker.presentation.navigation.NoteListNavigationEvent
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.launch
+import com.app.notetaker.presentation.ui.screens.noteslist.components.SortCriteria
+import kotlinx.coroutines.*
 
 class NoteListViewModel(
+    private val dispatcher: CoroutineDispatcher,
     private val getNotesUseCase: GetNotesUseCase,
     private val createNoteUseCase: CreateNoteUseCase,
     private val deleteNoteUseCase: DeleteNoteUseCase
@@ -29,7 +30,15 @@ class NoteListViewModel(
     private val _searchQuery = MutableLiveData("")
     val searchQuery: LiveData<String> = _searchQuery
 
+    private val _selectedTags = MutableLiveData<Set<String>>(emptySet())
+    val selectedTags: LiveData<Set<String>> = _selectedTags
+
+    private val _sortCriteria = MutableLiveData<SortCriteria>(SortCriteria.DateDesc)
+    val sortCriteria: LiveData<SortCriteria> = _sortCriteria
+
     private var allNotes: List<NoteItemUi> = emptyList()
+
+    private var searchJob: Job? = null
 
     val handler = CoroutineExceptionHandler { _, exception ->
         Log.e("NoteListViewModel", exception.message.toString())
@@ -39,14 +48,51 @@ class NoteListViewModel(
     fun getNotes() {
         _noteListUiState.value = NoteListUiState.Loading
         viewModelScope.launch(handler) {
-            val notes = getNotesUseCase()
-            _noteListUiState.value = if (notes.isEmpty()) {
-                NoteListUiState.Empty
-            } else {
-                val notesUi = notes.map { it.toUiModel() }
-                allNotes = notesUi
-                NoteListUiState.Content(notesUi)
+            val notes = withContext(dispatcher) {
+                getNotesUseCase()
             }
+            allNotes = notes.map { it.toUiModel() }
+            applyFiltersAndSort()
+        }
+    }
+
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(300)
+            applyFiltersAndSort()
+        }
+    }
+
+    fun onTagSelected(tag: String) {
+        val currentTags = _selectedTags.value.orEmpty().toMutableSet()
+        if (currentTags.contains(tag)) {
+            currentTags.remove(tag)
+        } else {
+            currentTags.add(tag)
+        }
+        _selectedTags.value = currentTags
+        applyFiltersAndSort()
+    }
+
+    fun onSortChanged(criteria: SortCriteria) {
+        _sortCriteria.value = criteria
+        applyFiltersAndSort()
+    }
+
+    fun clearFilters() {
+        _searchQuery.value = ""
+        _selectedTags.value = emptySet()
+        _sortCriteria.value = SortCriteria.DateDesc
+        applyFiltersAndSort()
+    }
+
+    fun deleteNote(noteId: Int) {
+        viewModelScope.launch(handler + dispatcher) {
+            deleteNoteUseCase(noteId)
+            allNotes = allNotes.filterNot { it.id == noteId }
+            applyFiltersAndSort()
         }
     }
 
@@ -56,7 +102,7 @@ class NoteListViewModel(
 
     fun onCreateNoteClick() {
         viewModelScope.launch(handler) {
-            when (val result = createNoteUseCase()) {
+            when (val result = withContext(dispatcher) { createNoteUseCase() }) {
                 is NoteResult.Success -> {
                     _navigationEvent.value =
                         NoteListNavigationEvent.NavigateToNoteDetails(result.note.id)
@@ -73,29 +119,48 @@ class NoteListViewModel(
         _navigationEvent.value = null
     }
 
-    fun onSearchQueryChange(query: String) {
-        _searchQuery.value = query
-        filterNotes(query)
-    }
+    private fun applyFiltersAndSort() {
+        val query = _searchQuery.value.orEmpty()
+        val tags = _selectedTags.value.orEmpty()
+        val criteria = _sortCriteria.value ?: SortCriteria.DateDesc
 
-    private fun filterNotes(query: String) {
-        val currentState = _noteListUiState.value
-        if (currentState is NoteListUiState.Content) {
-            val filteredNotes = if (query.isEmpty()) {
-                allNotes
-            } else {
-                allNotes.filter { note ->
-                    note.title.contains(query, ignoreCase = true)
-                }
+        viewModelScope.launch(dispatcher) {
+            if (allNotes.isEmpty()) {
+                _noteListUiState.postValue(NoteListUiState.Empty)
+                return@launch
             }
-            _noteListUiState.value = NoteListUiState.Content(filteredNotes)
+
+            val filteredNotes = allNotes
+                .filter { matchesQuery(it, query) }
+                .filter { matchesTags(it, tags) }
+
+            val sortedNotes = sortNotes(filteredNotes, criteria)
+            val allAvailableTags = allNotes.flatMap { it.tags }.distinct()
+
+            _noteListUiState.postValue(
+                NoteListUiState.Content(sortedNotes, allAvailableTags)
+            )
         }
     }
 
-    fun deleteNote(noteId: Int) {
-        viewModelScope.launch(handler) {
-            deleteNoteUseCase(noteId)
-            getNotes()
+
+    private fun matchesQuery(note: NoteItemUi, query: String): Boolean {
+        if (query.isBlank()) return true
+        return note.title.contains(query, ignoreCase = true) ||
+                note.content.contains(query, ignoreCase = true)
+    }
+
+    private fun matchesTags(note: NoteItemUi, tags: Set<String>): Boolean {
+        if (tags.isEmpty()) return true
+        return note.tags.any { it in tags }
+    }
+
+    private fun sortNotes(notes: List<NoteItemUi>, criteria: SortCriteria): List<NoteItemUi> {
+        return when (criteria) {
+            is SortCriteria.DateDesc -> notes.sortedByDescending { it.createdAt }
+            is SortCriteria.DateAsc -> notes.sortedBy { it.createdAt }
+            is SortCriteria.TitleAsc -> notes.sortedBy { it.title }
+            is SortCriteria.TitleDesc -> notes.sortedByDescending { it.title }
         }
     }
 }

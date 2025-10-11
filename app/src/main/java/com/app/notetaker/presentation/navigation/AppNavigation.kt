@@ -26,6 +26,7 @@ import org.koin.androidx.compose.koinViewModel
 fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController,
+    setOnNavigationUpAction: (() -> Unit) -> Unit
 ) {
     NavHost(
         navController = navController,
@@ -48,7 +49,8 @@ fun AppNavigation(
             NoteDetailsScreen(
                 noteDetailsViewModel = detailsViewModel,
                 noteId = destination.noteId,
-                onNavigateBack = { navController.navigateUp() }
+                onNavigateBack = { navController.navigateUp() },
+                setOnNavigationUpAction = setOnNavigationUpAction
             )
         }
     }

@@ -6,7 +6,7 @@ import androidx.room.TypeConverters
 import com.app.notetaker.data.database.dao.NoteDao
 import com.app.notetaker.data.database.entity.NoteEntity
 
-@Database(entities = [NoteEntity::class], version = 1)
+@Database(entities = [NoteEntity::class], version = 3)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao

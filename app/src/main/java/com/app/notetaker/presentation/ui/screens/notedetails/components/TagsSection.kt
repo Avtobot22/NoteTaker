@@ -50,8 +50,11 @@ private fun TagsCard(
             .wrapContentHeight(),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+        border = BorderStroke(
+            2.dp,
+            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
+        )
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             TagsRow(tags, onRemoveTag)
@@ -88,7 +91,14 @@ private fun TagsRow(
                             .size(18.dp)
                             .clickable { onRemoveTag(tag) }
                     )
-                }
+                },
+                shape = RoundedCornerShape(16.dp),
+                colors = InputChipDefaults.inputChipColors(
+                    containerColor = MaterialTheme
+                        .colorScheme.primaryContainer,
+                    labelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    trailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
             )
         }
     }

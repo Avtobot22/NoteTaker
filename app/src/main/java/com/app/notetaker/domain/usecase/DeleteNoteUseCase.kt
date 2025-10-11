@@ -1,9 +1,13 @@
 package com.app.notetaker.domain.usecase
 
-import com.app.notetaker.data.repository.Repository
+import com.app.notetaker.data.repository.NoteRepository
 
-class DeleteNoteUseCase(private val repository: Repository) {
+class DeleteNoteUseCase(
+    private val noteRepository: NoteRepository,
+    private val cancelNoteReminderUseCase: CancelNoteReminderUseCase
+) {
     suspend operator fun invoke(noteId: Int) {
-        repository.deleteNote(noteId)
+        noteRepository.deleteNote(noteId)
+        cancelNoteReminderUseCase(noteId)
     }
 }

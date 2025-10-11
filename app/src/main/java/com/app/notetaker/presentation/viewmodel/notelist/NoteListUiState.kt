@@ -7,7 +7,8 @@ sealed interface NoteListUiState {
 
     data class Error(val message: String) : NoteListUiState
 
-    data class Content(val notes: List<NoteItemUi>) : NoteListUiState
+    data class Content(val notes: List<NoteItemUi>, val allTags: List<String> = emptyList()) :
+        NoteListUiState
 
     data object Empty : NoteListUiState
 }

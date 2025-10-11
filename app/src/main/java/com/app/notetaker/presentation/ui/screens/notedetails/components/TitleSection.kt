@@ -1,9 +1,7 @@
 package com.app.notetaker.presentation.ui.screens.notedetails.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,35 +19,16 @@ fun TitleCard(
     noteItemUi: NoteItemUi,
     onTitleChange: (String) -> Unit
 ) {
-    TitleText()
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 20.dp),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+            .padding(bottom = 12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(
-            width = 2.dp,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+            containerColor = MaterialTheme.colorScheme.background
         )
     ) {
         TitleField(noteItemUi, onTitleChange)
     }
-}
-
-@Composable
-private fun TitleText() {
-    Text(
-        text = stringResource(R.string.title_note),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-    )
 }
 
 @Composable
@@ -65,8 +44,10 @@ private fun TitleField(
             .padding(8.dp),
         placeholder = {
             Text(
-                stringResource(R.string.input_title),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                stringResource(R.string.title_note),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                fontWeight = FontWeight.Bold,
+                fontSize = 24.sp,
             )
         },
         textStyle = TextStyle(

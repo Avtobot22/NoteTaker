@@ -36,15 +36,11 @@ fun NoteItemCard(noteItemUi: NoteItemUi, onNoteClick: (Int) -> Unit) {
         ) {
             NoteTitle(title = noteItemUi.title)
 
-            Spacer(modifier = Modifier.height(8.dp))
-
             NoteTags(tags = noteItemUi.tags)
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            NotePreviewContent(noteItemUi.content)
-
-            Spacer(modifier = Modifier.height(8.dp))
+            if (noteItemUi.content.isNotBlank()) {
+                NotePreviewContent(noteItemUi.content)
+            }
 
             NoteDate(noteItemUi = noteItemUi)
         }
@@ -58,8 +54,6 @@ private fun NoteDate(noteItemUi: NoteItemUi) {
     ) {
         NoteDataIcon()
 
-        Spacer(modifier = Modifier.width(4.dp))
-
         NoteDataText(noteItemUi.createdAt)
 
         NoteStatus(noteItemUi.noteStatus)
@@ -71,9 +65,12 @@ private fun NoteDataIcon() {
     Icon(
         imageVector = Icons.Default.DateRange,
         contentDescription = null,
-        modifier = Modifier.size(16.dp),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+        modifier = Modifier
+            .size(16.dp)
+            .width(4.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+
+        )
 }
 
 @Composable
@@ -93,7 +90,8 @@ private fun NoteTitle(title: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(bottom = 8.dp)
     )
 }
 
@@ -104,7 +102,8 @@ private fun NotePreviewContent(content: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(bottom = 8.dp)
     )
 }
 
@@ -128,7 +127,6 @@ private fun NoteTags(tags: List<String>) {
     ) {
         for (tag in tags) {
             NoteTag(tag)
-            Spacer(modifier = Modifier.width(4.dp))
         }
     }
 }
@@ -138,7 +136,9 @@ private fun NoteTag(tag: String) {
     Surface(
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier
+            .padding(bottom = 8.dp)
     ) {
         Text(
             text = tag,

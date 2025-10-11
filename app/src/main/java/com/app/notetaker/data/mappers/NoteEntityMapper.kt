@@ -11,5 +11,7 @@ fun NoteEntity.toNoteItem() = NoteItem(
     tags = this.tags,
     title = this.title,
     content = this.content,
+    reminderTime = this.reminderTime,
+    imageUris = this.imageUris,
     createdAt = Date(this.createdAt)
 )

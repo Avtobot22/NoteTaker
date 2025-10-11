@@ -1,13 +1,13 @@
 package com.app.notetaker.data.repository
 
 import com.app.notetaker.data.database.dao.NoteDao
-import com.app.notetaker.data.mappers.toNoteEntity
 import com.app.notetaker.data.mappers.toNoteItem
+import com.app.notetaker.domain.mappers.toNoteEntity
 import com.app.notetaker.domain.models.NoteItem
 
-class RepositoryImpl(
+class NoteRepositoryImpl(
     private val noteDao: NoteDao
-) : Repository {
+) : NoteRepository {
     override suspend fun getNotes(): List<NoteItem> {
         return noteDao.getAll().map { it.toNoteItem() }
     }

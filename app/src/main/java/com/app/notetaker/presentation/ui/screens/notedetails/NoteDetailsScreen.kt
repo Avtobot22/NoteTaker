@@ -16,12 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.app.notetaker.presentation.ui.components.ErrorMessage
 import com.app.notetaker.presentation.ui.components.FullScreenProgressIndicator
-import com.app.notetaker.presentation.ui.screens.notedetails.components.ContentCard
-import com.app.notetaker.presentation.ui.screens.notedetails.components.SaveNoteButton
-import com.app.notetaker.presentation.ui.screens.notedetails.components.TagsSection
-import com.app.notetaker.presentation.ui.screens.notedetails.components.TitleCard
+import com.app.notetaker.presentation.ui.screens.notedetails.components.*
 import com.app.notetaker.presentation.ui.screens.notedetails.models.NoteDetailsActions
 import com.app.notetaker.presentation.ui.screens.notedetails.models.NoteDetailsState
+import com.app.notetaker.presentation.ui.screens.noteslist.components.ImageAttachmentSection
 import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsUiState
 import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsViewModel
 
@@ -30,14 +28,23 @@ fun NoteDetailsScreen(
     noteDetailsViewModel: NoteDetailsViewModel,
     noteId: Int,
     onNavigateBack: () -> Unit,
+    setOnNavigationUpAction: (() -> Unit) -> Unit = {}
 ) {
     LaunchedEffect(noteId) {
         noteDetailsViewModel.loadNoteById(noteId)
     }
 
-    BackHandler {
+    val backAction: () -> Unit = {
         noteDetailsViewModel.onSaveNoteAsDraft()
         onNavigateBack()
+    }
+
+    LaunchedEffect(Unit) {
+        setOnNavigationUpAction(backAction)
+    }
+
+    BackHandler {
+        backAction()
     }
 
     val noteDetailsUiState by noteDetailsViewModel.noteDetailsUiState.observeAsState(
@@ -70,7 +77,11 @@ fun NoteDetailsScreen(
                 },
                 onNewTagChange = noteDetailsViewModel::onNewTagChange,
                 onAddTag = noteDetailsViewModel::onAddTag,
-                onRemoveTag = noteDetailsViewModel::onRemoveTag
+                onRemoveTag = noteDetailsViewModel::onRemoveTag,
+                onAddImage = noteDetailsViewModel::onAddImage,
+                onRemoveImage = noteDetailsViewModel::onRemoveImage,
+                onSetReminder = noteDetailsViewModel::onSetReminder,
+                onClearReminder = noteDetailsViewModel::onClearReminder
             )
             NoteDetailsContent(
                 state = state,
@@ -100,6 +111,18 @@ private fun NoteDetailsContent(
             onNewTagChange = actions.onNewTagChange,
             onAddTag = actions.onAddTag,
             onRemoveTag = actions.onRemoveTag
+        )
+
+        ReminderCard(
+            reminderTime = state.note.reminderTime,
+            onSetReminder = actions.onSetReminder,
+            onClearReminder = actions.onClearReminder
+        )
+
+        ImageAttachmentSection(
+            imageUris = state.note.imageUris,
+            onAddImage = actions.onAddImage,
+            onRemoveImage = actions.onRemoveImage
         )
 
         ContentCard(state.note, actions.onContentChange)

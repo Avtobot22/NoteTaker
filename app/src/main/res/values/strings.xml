@@ -21,4 +21,20 @@
     <string name="clear_search">Очистить</string>
     <string name="no_notes_yet">Нет заметок</string>
     <string name="create_note_message">Создайте заметку для просмотра</string>
+    <string name="show_filters">Показать фильтры</string>
+    <string name="reset_filters">Сбросить все фильтры</string>
+    <string name="sort_date_desc">Сначала новые</string>
+    <string name="sort_date_asc">Сначала старые</string>
+    <string name="sort_title_asc">По названию (А-Я)</string>
+    <string name="sort_title_desc">По названию (Я-А)</string>
+    <string name="sort">Сортировка</string>
+    <string name="show_filters_and_sort">Фильтры и сортировка</string>
+    <string name="add_image">Добавить изображение</string>
+    <string name="remove_image">Удалить изображение</string>
+    <string name="added_image">Прикрепленное изображение</string>
+    <string name="images">Изображения</string>
+    <string name="reminder">Напоминание</string>
+    <string name="no_reminder_set">Нет напоминания</string>
+    <string name="clear_reminder">Очистить</string>
+    <string name="set_reminder">Установить</string>
 </resources>
