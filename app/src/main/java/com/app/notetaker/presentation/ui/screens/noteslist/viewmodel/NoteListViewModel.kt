@@ -15,15 +15,12 @@ import com.app.notetaker.domain.usecase.SetNotePasswordUseCase
 import com.app.notetaker.presentation.models.NoteItemUi
 import com.app.notetaker.presentation.navigation.NoteListNavigationEvent
 import com.app.notetaker.presentation.ui.screens.noteslist.components.SortCriteria
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class NoteListViewModel(
-    private val dispatcher: CoroutineDispatcher,
     private val getNotesUseCase: GetNotesUseCase,
     private val createNoteUseCase: CreateNoteUseCase,
     private val deleteNoteUseCase: DeleteNoteUseCase,
@@ -61,9 +58,7 @@ class NoteListViewModel(
     fun getNotes() {
         _noteListUiState.value = NoteListUiState.Loading
         viewModelScope.launch(handler) {
-            val notes = withContext(dispatcher) {
-                getNotesUseCase()
-            }
+            val notes = getNotesUseCase()
             allNotes = notes.map { it.toUiModel() }
             applyFiltersAndSort()
         }
@@ -85,7 +80,7 @@ class NoteListViewModel(
         if (currentState is NoteDialogState.VerifyPasswordToOpen) {
             viewModelScope.launch(handler) {
                 val noteId = currentState.noteId
-                val storedPassword = withContext(dispatcher) { getNotePasswordUseCase(noteId) }
+                val storedPassword = getNotePasswordUseCase(noteId)
                 if (password == storedPassword) {
                     _navigationEvent.value = NoteListNavigationEvent.NavigateToNoteDetails(noteId)
                     onDismissNoteDialog()
@@ -130,7 +125,7 @@ class NoteListViewModel(
     }
 
     fun deleteNote(noteId: Int) {
-        viewModelScope.launch(handler + dispatcher) {
+        viewModelScope.launch(handler) {
             deleteNoteUseCase(noteId)
             allNotes = allNotes.filterNot { it.id == noteId }
             applyFiltersAndSort()
@@ -143,7 +138,7 @@ class NoteListViewModel(
 
     fun onCreateNoteClick() {
         viewModelScope.launch(handler) {
-            val result = withContext(dispatcher) { createNoteUseCase() }
+            val result = createNoteUseCase()
             _navigationEvent.value =
                 NoteListNavigationEvent.NavigateToNoteDetails(result.id)
         }
@@ -158,7 +153,7 @@ class NoteListViewModel(
         val tags = _selectedTags.value.orEmpty()
         val criteria = _sortCriteria.value ?: SortCriteria.DateDesc
 
-        viewModelScope.launch(dispatcher) {
+        viewModelScope.launch(handler) {
             if (allNotes.isEmpty()) {
                 _noteListUiState.postValue(NoteListUiState.Empty)
                 return@launch
@@ -199,9 +194,7 @@ class NoteListViewModel(
         if (currentState is NoteDialogState.SetPassword) {
             viewModelScope.launch(handler) {
                 val noteId = currentState.noteId
-                withContext(dispatcher) {
-                    setNotePasswordUseCase(noteId, password)
-                }
+                setNotePasswordUseCase(noteId, password)
                 allNotes = allNotes.map {
                     if (it.id == noteId) it.copy(hasPassword = true) else it
                 }
@@ -216,11 +209,9 @@ class NoteListViewModel(
         if (currentState is NoteDialogState.VerifyAndRemovePassword) {
             viewModelScope.launch(handler) {
                 val noteId = currentState.noteId
-                val storedPassword = withContext(dispatcher) { getNotePasswordUseCase(noteId) }
+                val storedPassword = getNotePasswordUseCase(noteId)
                 if (inputPassword == storedPassword) {
-                    withContext(dispatcher) {
-                        deleteNotePasswordUseCase(noteId)
-                    }
+                    deleteNotePasswordUseCase(noteId)
                     allNotes = allNotes.map {
                         if (it.id == noteId) it.copy(hasPassword = false) else it
                     }

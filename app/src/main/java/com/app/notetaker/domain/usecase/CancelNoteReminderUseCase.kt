@@ -5,5 +5,5 @@ import com.app.notetaker.domain.scheduler.AlarmScheduler
 class CancelNoteReminderUseCase(
     private val alarmScheduler: AlarmScheduler
 ) {
-    operator fun invoke(noteId: Int) = alarmScheduler.cancel(noteId)
+    suspend operator fun invoke(noteId: Int) = alarmScheduler.cancel(noteId)
 }

@@ -17,7 +17,7 @@ class AlarmSchedulerImpl(
 ) : AlarmScheduler {
     private val alarmManager = context.getSystemService(AlarmManager::class.java)
 
-    override fun schedule(note: NoteItem) {
+    override suspend fun schedule(note: NoteItem) {
         val reminderTime = note.reminderTime
         reminderTime?.let {
             val intent = Intent(context, NotificationReceiver::class.java).apply {
@@ -42,7 +42,7 @@ class AlarmSchedulerImpl(
         }
     }
 
-    override fun cancel(noteId: Int) {
+    override suspend fun cancel(noteId: Int) {
         val intent = Intent(context, NotificationReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
             context,

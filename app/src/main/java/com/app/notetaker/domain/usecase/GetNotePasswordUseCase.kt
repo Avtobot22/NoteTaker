@@ -1,7 +1,15 @@
 package com.app.notetaker.domain.usecase
 
 import com.app.notetaker.domain.repository.NoteRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
-class GetNotePasswordUseCase(private val noteRepository: NoteRepository) {
-    suspend operator fun invoke(noteId: Int) = noteRepository.getNotePassword(noteId)
+class GetNotePasswordUseCase(
+    private val noteRepository: NoteRepository,
+    private val dispatcher: CoroutineDispatcher,
+) {
+    suspend operator fun invoke(noteId: Int) = withContext(dispatcher) {
+        noteRepository
+            .getNotePassword(noteId)
+    }
 }

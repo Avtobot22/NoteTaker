@@ -7,16 +7,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.notetaker.domain.mappers.toUiModel
 import com.app.notetaker.domain.models.NoteStatus
-import com.app.notetaker.domain.usecase.*
+import com.app.notetaker.domain.usecase.CancelNoteReminderUseCase
+import com.app.notetaker.domain.usecase.DeleteNoteUseCase
+import com.app.notetaker.domain.usecase.GetNoteByIdUseCase
+import com.app.notetaker.domain.usecase.NoteResult
+import com.app.notetaker.domain.usecase.SaveNoteUseCase
+import com.app.notetaker.domain.usecase.ScheduleNoteReminderUseCase
 import com.app.notetaker.presentation.mappers.toDomainModel
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import okhttp3.internal.toImmutableList
 
 class NoteDetailsViewModel(
-    private val dispatcher: CoroutineDispatcher,
     private val getNoteByIdUseCase: GetNoteByIdUseCase,
     private val saveNoteUseCase: SaveNoteUseCase,
     private val deleteNoteUseCase: DeleteNoteUseCase,
@@ -39,7 +41,7 @@ class NoteDetailsViewModel(
     fun loadNoteById(id: Int) {
         _noteDetailsUiState.value = NoteDetailsUiState.Loading
         viewModelScope.launch(handler) {
-            val noteItem = withContext(dispatcher) { getNoteByIdUseCase(id) }
+            val noteItem = getNoteByIdUseCase(id)
 
             when (noteItem) {
                 is NoteResult.Success -> {
@@ -90,15 +92,11 @@ class NoteDetailsViewModel(
                     currentState.note.title.isNotEmpty() || currentState.note.content.isNotEmpty()
                 if (isNotEmpty) {
                     val note = currentState.note.copy(noteStatus = noteStatus).toDomainModel()
-                    withContext(dispatcher) {
-                        saveNoteUseCase(note)
-                        scheduleNoteReminderUseCase(note)
-                    }
+                    saveNoteUseCase(note)
+                    scheduleNoteReminderUseCase(note)
                 } else {
-                    withContext(dispatcher) {
-                        deleteNoteUseCase(currentState.note.id)
-                        cancelNoteReminderUseCase(currentState.note.id)
-                    }
+                    deleteNoteUseCase(currentState.note.id)
+                    cancelNoteReminderUseCase(currentState.note.id)
                 }
             }
         }
