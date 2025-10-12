@@ -11,5 +11,7 @@ data class NoteItemUi(
     val content: String,
     val reminderTime: Long?,
     val imageUris: List<String>,
-    val createdAt: Date
+    val createdAt: Date,
+    val password: String?,
+    val hasPassword: Boolean
 )

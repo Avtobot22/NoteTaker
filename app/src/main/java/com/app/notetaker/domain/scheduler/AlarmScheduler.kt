@@ -1,4 +1,4 @@
-package com.app.notetaker.data.scheduler
+package com.app.notetaker.domain.scheduler
 
 import com.app.notetaker.domain.models.NoteItem
 

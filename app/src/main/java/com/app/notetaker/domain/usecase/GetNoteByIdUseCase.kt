@@ -1,6 +1,6 @@
 package com.app.notetaker.domain.usecase
 
-import com.app.notetaker.data.repository.NoteRepository
+import com.app.notetaker.domain.repository.NoteRepository
 
 class GetNoteByIdUseCase(
     private val noteRepository: NoteRepository

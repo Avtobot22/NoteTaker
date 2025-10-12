@@ -21,6 +21,9 @@ roomKtx = "2.8.2"
 roomRuntime = "2.8.2"
 
 [libraries]
+# Coil: Библиотека для загрузки и отображения изображений.
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
+
 # Room
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomCompiler" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomKtx" }
@@ -28,8 +31,7 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 
 
 # Koin - Dependency Injection
-# Библиотека для внедрения зависимостей, написанная на Kotlin.
-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilCompose" }
+# Библиотека для внедрения зависимостей.
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koinBom" } # Управляет версиями всех модулей Koin.
 koin-core = { module = "io.insert-koin:koin-core" } # Ядро фреймворка Koin.
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koinAndroid" } # Поддержка компонентов Android (ViewModel, etc.).

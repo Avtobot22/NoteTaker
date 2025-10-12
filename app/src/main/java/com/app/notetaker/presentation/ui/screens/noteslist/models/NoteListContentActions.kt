@@ -11,5 +11,6 @@ data class NoteListContentActions(
     val onDeleteNote: (Int) -> Unit,
     val onTagSelected: (String) -> Unit,
     val onSortChanged: (SortCriteria) -> Unit,
-    val onClearFilters: () -> Unit
+    val onClearFilters: () -> Unit,
+    val onNoteLongPress: (noteId: Int) -> Unit
 )

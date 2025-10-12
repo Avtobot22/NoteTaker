@@ -20,8 +20,8 @@ import com.app.notetaker.presentation.ui.screens.notedetails.components.*
 import com.app.notetaker.presentation.ui.screens.notedetails.models.NoteDetailsActions
 import com.app.notetaker.presentation.ui.screens.notedetails.models.NoteDetailsState
 import com.app.notetaker.presentation.ui.screens.noteslist.components.ImageAttachmentSection
-import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsUiState
-import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsViewModel
+import com.app.notetaker.presentation.ui.screens.notedetails.viewmodel.NoteDetailsUiState
+import com.app.notetaker.presentation.ui.screens.notedetails.viewmodel.NoteDetailsViewModel
 
 @Composable
 fun NoteDetailsScreen(

@@ -14,5 +14,6 @@ data class NoteEntity(
     val content: String,
     val reminderTime: Long?,
     val imageUris: List<String>,
-    val createdAt: Long
+    val createdAt: Long,
+    val password: String?
 )

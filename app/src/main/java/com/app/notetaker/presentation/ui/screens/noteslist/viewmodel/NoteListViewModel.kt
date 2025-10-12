@@ -1,4 +1,4 @@
-package com.app.notetaker.presentation.viewmodel.notelist
+package com.app.notetaker.presentation.ui.screens.noteslist.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -7,19 +7,29 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.notetaker.domain.mappers.toUiModel
 import com.app.notetaker.domain.usecase.CreateNoteUseCase
+import com.app.notetaker.domain.usecase.DeleteNotePasswordUseCase
 import com.app.notetaker.domain.usecase.DeleteNoteUseCase
+import com.app.notetaker.domain.usecase.GetNotePasswordUseCase
 import com.app.notetaker.domain.usecase.GetNotesUseCase
-import com.app.notetaker.domain.usecase.NoteResult
+import com.app.notetaker.domain.usecase.SetNotePasswordUseCase
 import com.app.notetaker.presentation.models.NoteItemUi
 import com.app.notetaker.presentation.navigation.NoteListNavigationEvent
 import com.app.notetaker.presentation.ui.screens.noteslist.components.SortCriteria
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class NoteListViewModel(
     private val dispatcher: CoroutineDispatcher,
     private val getNotesUseCase: GetNotesUseCase,
     private val createNoteUseCase: CreateNoteUseCase,
-    private val deleteNoteUseCase: DeleteNoteUseCase
+    private val deleteNoteUseCase: DeleteNoteUseCase,
+    private val setNotePasswordUseCase: SetNotePasswordUseCase,
+    private val deleteNotePasswordUseCase: DeleteNotePasswordUseCase,
+    private val getNotePasswordUseCase: GetNotePasswordUseCase
 ) : ViewModel() {
     private val _noteListUiState = MutableLiveData<NoteListUiState>(NoteListUiState.Loading)
     val noteListUiState: LiveData<NoteListUiState> = _noteListUiState
@@ -35,6 +45,9 @@ class NoteListViewModel(
 
     private val _sortCriteria = MutableLiveData<SortCriteria>(SortCriteria.DateDesc)
     val sortCriteria: LiveData<SortCriteria> = _sortCriteria
+
+    private val _noteDialogState = MutableLiveData<NoteDialogState>(NoteDialogState.Hidden)
+    val noteDialogState: LiveData<NoteDialogState> = _noteDialogState
 
     private var allNotes: List<NoteItemUi> = emptyList()
 
@@ -53,6 +66,34 @@ class NoteListViewModel(
             }
             allNotes = notes.map { it.toUiModel() }
             applyFiltersAndSort()
+        }
+    }
+
+    fun onNoteClicked(noteId: Int) {
+        viewModelScope.launch(handler) {
+            val note = allNotes.find { it.id == noteId }
+            if (note?.hasPassword == true) {
+                _noteDialogState.value = NoteDialogState.VerifyPasswordToOpen(noteId)
+            } else {
+                _navigationEvent.value = NoteListNavigationEvent.NavigateToNoteDetails(noteId)
+            }
+        }
+    }
+
+    fun verifyPasswordAndOpen(password: String) {
+        val currentState = _noteDialogState.value
+        if (currentState is NoteDialogState.VerifyPasswordToOpen) {
+            viewModelScope.launch(handler) {
+                val noteId = currentState.noteId
+                val storedPassword = withContext(dispatcher) { getNotePasswordUseCase(noteId) }
+                if (password == storedPassword) {
+                    _navigationEvent.value = NoteListNavigationEvent.NavigateToNoteDetails(noteId)
+                    onDismissNoteDialog()
+                } else {
+                    _noteDialogState.value =
+                        NoteDialogState.VerifyPasswordToOpen(noteId, isError = true)
+                }
+            }
         }
     }
 
@@ -102,16 +143,9 @@ class NoteListViewModel(
 
     fun onCreateNoteClick() {
         viewModelScope.launch(handler) {
-            when (val result = withContext(dispatcher) { createNoteUseCase() }) {
-                is NoteResult.Success -> {
-                    _navigationEvent.value =
-                        NoteListNavigationEvent.NavigateToNoteDetails(result.note.id)
-                }
-
-                is NoteResult.NotFound -> {
-                    _noteListUiState.value = NoteListUiState.Error("Не удалось создать заметку")
-                }
-            }
+            val result = withContext(dispatcher) { createNoteUseCase() }
+            _navigationEvent.value =
+                NoteListNavigationEvent.NavigateToNoteDetails(result.id)
         }
     }
 
@@ -143,6 +177,62 @@ class NoteListViewModel(
         }
     }
 
+    fun onNoteLongPress(noteId: Int) {
+        viewModelScope.launch(handler) {
+            val note = allNotes.find { it.id == noteId }
+            note?.let {
+                if (note.hasPassword) {
+                    _noteDialogState.value = NoteDialogState.VerifyAndRemovePassword(noteId)
+                } else {
+                    _noteDialogState.value = NoteDialogState.SetPassword(noteId)
+                }
+            }
+        }
+    }
+
+    fun onDismissNoteDialog() {
+        _noteDialogState.value = NoteDialogState.Hidden
+    }
+
+    fun setNotePassword(password: String) {
+        val currentState = _noteDialogState.value
+        if (currentState is NoteDialogState.SetPassword) {
+            viewModelScope.launch(handler) {
+                val noteId = currentState.noteId
+                withContext(dispatcher) {
+                    setNotePasswordUseCase(noteId, password)
+                }
+                allNotes = allNotes.map {
+                    if (it.id == noteId) it.copy(hasPassword = true) else it
+                }
+                applyFiltersAndSort()
+            }
+        }
+        onDismissNoteDialog()
+    }
+
+    fun verifyAndRemovePassword(inputPassword: String) {
+        val currentState = _noteDialogState.value
+        if (currentState is NoteDialogState.VerifyAndRemovePassword) {
+            viewModelScope.launch(handler) {
+                val noteId = currentState.noteId
+                val storedPassword = withContext(dispatcher) { getNotePasswordUseCase(noteId) }
+                if (inputPassword == storedPassword) {
+                    withContext(dispatcher) {
+                        deleteNotePasswordUseCase(noteId)
+                    }
+                    allNotes = allNotes.map {
+                        if (it.id == noteId) it.copy(hasPassword = false) else it
+                    }
+                    applyFiltersAndSort()
+                    onDismissNoteDialog()
+                } else {
+                    _noteDialogState.value =
+                        NoteDialogState.VerifyAndRemovePassword(noteId, isError = true)
+                }
+            }
+        }
+    }
 
     private fun matchesQuery(note: NoteItemUi, query: String): Boolean {
         if (query.isBlank()) return true

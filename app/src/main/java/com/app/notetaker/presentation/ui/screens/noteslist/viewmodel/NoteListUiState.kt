@@ -1,4 +1,4 @@
-package com.app.notetaker.presentation.viewmodel.notelist
+package com.app.notetaker.presentation.ui.screens.noteslist.viewmodel
 
 import com.app.notetaker.presentation.models.NoteItemUi
 

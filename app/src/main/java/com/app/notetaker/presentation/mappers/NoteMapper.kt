@@ -11,5 +11,6 @@ fun NoteItemUi.toDomainModel() = NoteItem(
     content = this.content,
     reminderTime = this.reminderTime,
     imageUris = this.imageUris,
-    createdAt = this.createdAt
+    createdAt = this.createdAt,
+    password = this.password
 )

@@ -18,7 +18,8 @@ import com.app.notetaker.presentation.models.NoteItemUi
 fun SwipeToDismissNoteItem(
     noteItemUi: NoteItemUi,
     onDeleteNote: (Int) -> Unit,
-    onNoteClick: (Int) -> Unit
+    onNoteClick: (Int) -> Unit,
+    onNoteLongPress: (Int) -> Unit
 ) {
     val dismissState = rememberSwipeToDismissBoxState()
 
@@ -58,6 +59,10 @@ fun SwipeToDismissNoteItem(
             }
         }
     ) {
-        NoteItemCard(noteItemUi = noteItemUi, onNoteClick = onNoteClick)
+        NoteItemCard(
+            noteItemUi = noteItemUi,
+            onNoteClick = onNoteClick,
+            onNoteLongPress = onNoteLongPress
+        )
     }
 }

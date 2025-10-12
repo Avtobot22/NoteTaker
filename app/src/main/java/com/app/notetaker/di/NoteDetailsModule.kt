@@ -5,7 +5,7 @@ import com.app.notetaker.domain.usecase.DeleteNoteUseCase
 import com.app.notetaker.domain.usecase.GetNoteByIdUseCase
 import com.app.notetaker.domain.usecase.SaveNoteUseCase
 import com.app.notetaker.domain.usecase.ScheduleNoteReminderUseCase
-import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsViewModel
+import com.app.notetaker.presentation.ui.screens.notedetails.viewmodel.NoteDetailsViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import org.koin.core.module.dsl.factoryOf

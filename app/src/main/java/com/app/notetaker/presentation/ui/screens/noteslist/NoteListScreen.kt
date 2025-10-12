@@ -15,11 +15,20 @@ import androidx.compose.ui.unit.dp
 import com.app.notetaker.presentation.navigation.NoteListNavigationEvent
 import com.app.notetaker.presentation.ui.components.ErrorMessage
 import com.app.notetaker.presentation.ui.components.FullScreenProgressIndicator
-import com.app.notetaker.presentation.ui.screens.noteslist.components.*
+import com.app.notetaker.presentation.ui.screens.noteslist.components.CreateNoteButton
+import com.app.notetaker.presentation.ui.screens.noteslist.components.EmptyNotesMessage
+import com.app.notetaker.presentation.ui.screens.noteslist.components.FilterAndSortPanel
+import com.app.notetaker.presentation.ui.screens.noteslist.components.SearchBar
+import com.app.notetaker.presentation.ui.screens.noteslist.components.SetPasswordDialog
+import com.app.notetaker.presentation.ui.screens.noteslist.components.SortCriteria
+import com.app.notetaker.presentation.ui.screens.noteslist.components.SwipeToDismissNoteItem
+import com.app.notetaker.presentation.ui.screens.noteslist.components.VerifyAndRemovePasswordDialog
+import com.app.notetaker.presentation.ui.screens.noteslist.components.VerifyPasswordDialog
 import com.app.notetaker.presentation.ui.screens.noteslist.models.NoteListContentActions
 import com.app.notetaker.presentation.ui.screens.noteslist.models.NoteListContentState
-import com.app.notetaker.presentation.viewmodel.notelist.NoteListUiState
-import com.app.notetaker.presentation.viewmodel.notelist.NoteListViewModel
+import com.app.notetaker.presentation.ui.screens.noteslist.viewmodel.NoteDialogState
+import com.app.notetaker.presentation.ui.screens.noteslist.viewmodel.NoteListUiState
+import com.app.notetaker.presentation.ui.screens.noteslist.viewmodel.NoteListViewModel
 
 
 @Composable
@@ -27,6 +36,35 @@ fun NoteListScreen(
     noteListViewModel: NoteListViewModel,
     onNoteClick: (Int) -> Unit
 ) {
+    val dialogState by noteListViewModel.noteDialogState.observeAsState(NoteDialogState.Hidden)
+
+    when (val state = dialogState) {
+        is NoteDialogState.SetPassword ->
+            SetPasswordDialog(
+                onConfirm = noteListViewModel::setNotePassword,
+                onDismiss = noteListViewModel::onDismissNoteDialog
+            )
+
+        is NoteDialogState.VerifyAndRemovePassword ->
+            VerifyAndRemovePasswordDialog(
+                onConfirm = noteListViewModel::verifyAndRemovePassword,
+                onDismiss = noteListViewModel::onDismissNoteDialog,
+                isError = state.isError
+            )
+
+        is NoteDialogState.VerifyPasswordToOpen ->
+            VerifyPasswordDialog(
+                onConfirm = noteListViewModel::verifyPasswordAndOpen,
+                onDismiss = noteListViewModel::onDismissNoteDialog,
+                isError = state.isError
+            )
+
+        else -> {
+            // No dialog to show
+        }
+
+    }
+
     val noteListUiState by noteListViewModel.noteListUiState.observeAsState(NoteListUiState.Loading)
     val navigationEvent by noteListViewModel.navigationEvent.observeAsState()
     val searchQuery by noteListViewModel.searchQuery.observeAsState("")
@@ -66,12 +104,13 @@ fun NoteListScreen(
             )
             val actions = NoteListContentActions(
                 onSearchQueryChange = noteListViewModel::onSearchQueryChange,
-                onNoteClick = onNoteClick,
+                onNoteClick = noteListViewModel::onNoteClicked,
                 onCreateNoteClick = noteListViewModel::onCreateNoteClick,
                 onDeleteNote = noteListViewModel::deleteNote,
                 onTagSelected = noteListViewModel::onTagSelected,
                 onSortChanged = noteListViewModel::onSortChanged,
-                onClearFilters = noteListViewModel::clearFilters
+                onClearFilters = noteListViewModel::clearFilters,
+                onNoteLongPress = noteListViewModel::onNoteLongPress
             )
             NoteListContent(
                 modifier = Modifier,
@@ -122,7 +161,8 @@ private fun NoteListContent(
                 SwipeToDismissNoteItem(
                     noteItemUi = noteItemUi,
                     onDeleteNote = actions.onDeleteNote,
-                    onNoteClick = actions.onNoteClick
+                    onNoteClick = actions.onNoteClick,
+                    onNoteLongPress = actions.onNoteLongPress
                 )
             }
         }

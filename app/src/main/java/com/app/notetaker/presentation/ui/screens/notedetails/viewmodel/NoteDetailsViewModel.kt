@@ -1,4 +1,4 @@
-package com.app.notetaker.presentation.viewmodel.notedetails
+package com.app.notetaker.presentation.ui.screens.notedetails.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.internal.toImmutableList
 
 class NoteDetailsViewModel(
     private val dispatcher: CoroutineDispatcher,
@@ -117,7 +118,7 @@ class NoteDetailsViewModel(
                 if (!contains(trimmedTag)) {
                     add(trimmedTag)
                 }
-            }
+            }.toImmutableList()
             val updatedNote = currentState.note.copy(tags = updatedTags)
             _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
             _newTag.value = ""
@@ -129,7 +130,7 @@ class NoteDetailsViewModel(
         if (currentState is NoteDetailsUiState.Content) {
             val updatedTags = currentState.note.tags.toMutableList().apply {
                 remove(tag)
-            }
+            }.toImmutableList()
             val updatedNote = currentState.note.copy(tags = updatedTags)
             _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
         }
@@ -140,7 +141,7 @@ class NoteDetailsViewModel(
         if (currentState is NoteDetailsUiState.Content) {
             val updatedImages = currentState.note.imageUris.toMutableList().apply {
                 add(imageUri)
-            }
+            }.toImmutableList()
             val updatedNote = currentState.note.copy(imageUris = updatedImages)
             _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
         }
@@ -151,7 +152,7 @@ class NoteDetailsViewModel(
         if (currentState is NoteDetailsUiState.Content) {
             val updatedImages = currentState.note.imageUris.toMutableList().apply {
                 remove(imageUri)
-            }
+            }.toImmutableList()
             val updatedNote = currentState.note.copy(imageUris = updatedImages)
             _noteDetailsUiState.value = NoteDetailsUiState.Content(updatedNote)
         }

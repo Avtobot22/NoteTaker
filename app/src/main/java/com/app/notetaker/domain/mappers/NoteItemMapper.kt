@@ -13,7 +13,9 @@ fun NoteItem.toUiModel() = NoteItemUi(
     content = this.content,
     reminderTime = this.reminderTime,
     imageUris = this.imageUris,
-    createdAt = this.createdAt
+    createdAt = this.createdAt,
+    password = this.password,
+    hasPassword = !this.password.isNullOrBlank()
 )
 
 fun NoteItem.toNoteEntity() = NoteEntity(
@@ -24,5 +26,6 @@ fun NoteItem.toNoteEntity() = NoteEntity(
     content = this.content,
     reminderTime = this.reminderTime,
     imageUris = this.imageUris,
-    createdAt = this.createdAt.time
+    createdAt = this.createdAt.time,
+    password = this.password
 )

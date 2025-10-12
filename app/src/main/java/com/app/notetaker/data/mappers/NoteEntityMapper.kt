@@ -13,5 +13,6 @@ fun NoteEntity.toNoteItem() = NoteItem(
     content = this.content,
     reminderTime = this.reminderTime,
     imageUris = this.imageUris,
-    createdAt = Date(this.createdAt)
+    createdAt = Date(this.createdAt),
+    password = this.password
 )

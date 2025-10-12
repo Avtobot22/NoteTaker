@@ -17,8 +17,8 @@ import com.app.notetaker.presentation.ui.screens.notedetails.DetailsRoute
 import com.app.notetaker.presentation.ui.screens.notedetails.NoteDetailsScreen
 import com.app.notetaker.presentation.ui.screens.noteslist.ListRoute
 import com.app.notetaker.presentation.ui.screens.noteslist.NoteListScreen
-import com.app.notetaker.presentation.viewmodel.notedetails.NoteDetailsViewModel
-import com.app.notetaker.presentation.viewmodel.notelist.NoteListViewModel
+import com.app.notetaker.presentation.ui.screens.notedetails.viewmodel.NoteDetailsViewModel
+import com.app.notetaker.presentation.ui.screens.noteslist.viewmodel.NoteListViewModel
 import org.koin.androidx.compose.koinViewModel
 
 
