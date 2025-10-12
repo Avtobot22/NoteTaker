@@ -179,7 +179,7 @@ fun PasswordDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Пароль") },
+                    label = { Text(stringResource(R.string.password)) },
                     singleLine = true,
                     isError = isError,
                     visualTransformation = PasswordVisualTransformation(),
@@ -206,7 +206,7 @@ fun PasswordDialog(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             ) {
-                Text("Подтвердить")
+                Text(stringResource(R.string.confirm))
             }
         },
         dismissButton = {
@@ -217,7 +217,7 @@ fun PasswordDialog(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             ) {
-                Text("Отмена")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

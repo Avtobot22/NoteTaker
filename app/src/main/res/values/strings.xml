@@ -1,26 +1,32 @@
 <resources>
+    <!-- Основные -->
     <string name="app_name">NoteTaker</string>
+    <string name="notes_title">Заметки</string>
+    <string name="note_title">Заметка</string>
+    <string name="no_notes_yet">Нет заметок</string>
+    <string name="create_note_message">Создайте заметку для просмотра</string>
+
+    <!-- Создание и редактирование заметки -->
     <string name="create_note">Создать заметку</string>
     <string name="title_note">Заголовок</string>
     <string name="content_note">Содержание</string>
-    <string name="save">Сохранить</string>
     <string name="input_title">Введите заголовок</string>
     <string name="input_content">Начните вводить текст…</string>
-    <string name="error_unknown">Неизвестная ошибка</string>
-    <string name="error_dialog_title">Произошла ошибка</string>
-    <string name="error_retry_button">Попробуйте еще раз</string>
-    <string name="notes_title">Заметки</string>
-    <string name="note_title">Заметка</string>
+    <string name="save">Сохранить</string>
+    <string name="delete">Удалить</string>
+    <string name="cancel">Отмена</string>
+    <string name="confirm">Подтвердить</string>
+
+    <!-- Теги -->
     <string name="add_a_tag">Введите тег</string>
     <string name="add_tag">Добавить тег</string>
     <string name="remove_tag">Убрать тег</string>
     <string name="tags">Теги</string>
-    <string name="delete">Удалить</string>
+
+    <!-- Поиск и фильтры -->
     <string name="search_placeholder">Поиск заметок…</string>
     <string name="search">Поиск</string>
     <string name="clear_search">Очистить</string>
-    <string name="no_notes_yet">Нет заметок</string>
-    <string name="create_note_message">Создайте заметку для просмотра</string>
     <string name="show_filters">Показать фильтры</string>
     <string name="reset_filters">Сбросить все фильтры</string>
     <string name="sort_date_desc">Сначала новые</string>
@@ -29,12 +35,30 @@
     <string name="sort_title_desc">По названию (Я-А)</string>
     <string name="sort">Сортировка</string>
     <string name="show_filters_and_sort">Фильтры и сортировка</string>
+
+    <!-- Изображения -->
     <string name="add_image">Добавить изображение</string>
     <string name="remove_image">Удалить изображение</string>
     <string name="added_image">Прикрепленное изображение</string>
     <string name="images">Изображения</string>
+
+    <!-- Напоминания -->
     <string name="reminder">Напоминание</string>
     <string name="no_reminder_set">Нет напоминания</string>
     <string name="clear_reminder">Очистить</string>
     <string name="set_reminder">Установить</string>
+
+    <!-- Пароль -->
+    <string name="password">Пароль</string>
+    <string name="set_password">Установить пароль</string>
+    <string name="please_enter_your_password">Введите текущий пароль, чтобы удалить его</string>
+    <string name="delete_password">Удалить пароль</string>
+    <string name="enter_password">Введите пароль, чтобы получить доступ к заметке</string>
+    <string name="verify_password">Требуется пароль</string>
+
+    <!-- Ошибки -->
+    <string name="error_unknown">Неизвестная ошибка</string>
+    <string name="error_dialog_title">Произошла ошибка</string>
+    <string name="error_retry_button">Попробуйте еще раз</string>
+
 </resources>
